@@ -4,11 +4,10 @@ const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
 const pct = v => v == null ? 'N/A' : (100*v).toFixed(1)+'%';
 const sum = values => values.reduce((s,v)=>s+v,0);
-const subject = {math:'Mathematics',portuguese:'Portuguese'};
 const names = {logit:'Logistic regression',tree:'Decision tree',grade_rule:'Grade below 10',always_pass:'Always pass'};
 const methods = ['logit','tree','grade_rule','always_pass'];
 const state = {course:'math', chart:'line', series:['G1','G3'], metric:'accuracy', part:'test',model:'logit',grade:9,failures:0,band:2};
-const current = () => COURSES[state.course];
+const current = () => profile(state.course);
 const route = () => ['predictor','models','guide','upload'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'overview';
 const icons = {
   upload:'<path d="M12 16V3m-5 5 5-5 5 5M3 16v3a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3"/>',
@@ -34,7 +33,48 @@ const icons = {
 const icon = (name,size=20) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" aria-hidden="true">${icons[name]}</svg>`;
 $$('[data-icon]').forEach(e=>e.innerHTML=icon(e.dataset.icon));
 const btn = (key,val,label,active,tip='') => `<button data-action="${key}" data-value="${val}" aria-pressed="${active}"${tip ? ' title="'+tip+'" aria-label="'+tip+'"' : ''}>${label}</button>`;
-const courses = () => `<div class="segment course" role="group" aria-label="Course">${Object.keys(subject).map(c=>btn('course',c,icon(c==='math'?'calc':'book',18)+subject[c],c===state.course)).join('')}</div>`;
+function courses(){
+  const options=Object.entries(subject).map(([id,name])=>`<option value="${id}" ${state.course===id?'selected':''}>${safe(name)}</option>`).join('');
+  return `<label class="subject-pick"><span>Subject</span><span class="select"><select aria-label="Subject" data-subject="pick">${options}<option value="new">+ Custom subject…</option></select>${icon('chevron',17)}</span></label>`;
+}
+function sourceNote(){
+  const c=state.course, fit=trained.get(c), name=safe(subject[c]);
+  if(fit){
+    const [n,v,t]=fit.sizes;
+    return `<section class="subject-note ${fit.sample?'practice':'fitted'}"><span class="badge sea">${icon('check',20)}</span>
+      <div><b>${name} · ${fit.sample?'Practice models from fictional grades':'Subject models trained in this tab'}</b>
+      <p>${n} training records${t?' · '+v+' validation · '+t+' test. Small samples can give unstable estimates.':'. No independent evaluation. Use at least 15 rows with 3 or more of each outcome for a test split.'} Reloading removes local models.</p></div>
+      <button class="textlink" data-action="forget">Remove models</button></section>`;
+  }
+  if(COURSES[c])return '';
+  return `<section class="subject-note proxy"><span class="badge peach">${icon('info',21)}</span>
+    <div><b>${name} · Proxy estimate</b><p>Using the UCI ${subject[reference(c)]} models. These estimates have not been validated for ${name}.</p></div>
+    <label class="reference"><span>Reference subject</span><span class="select"><select data-subject="reference" aria-label="Reference subject">${['math','portuguese'].map(id=>'<option value="'+id+'" '+(reference(c)===id?'selected':'')+'>'+subject[id]+'</option>').join('')}</select>${icon('chevron',16)}</span></label>
+    ${route()==='predictor'?'<button class="textlink" data-action="training">Train with grades</button>':''}</section>`;
+}
+function subjectStart(){
+  const name=safe(subject[state.course]);
+  return sourceNote()+`<div class="grid paired subject-start">
+    <section class="panel"><span class="badge sky">${icon('spark',25)}</span><h2>Estimate a result</h2>
+    <p>Try one student or score a class in ${name}. The predictions use the reference subject you choose above.</p>
+    <div class="subject-buttons"><a class="btn primary" href="#predictor">Open predictor</a><button class="btn" data-action="score-class">Predict a class</button></div></section>
+    <section class="panel"><span class="badge lilac">${icon('book',25)}</span><h2>Train ${name} models</h2>
+    <p>Upload historical first grades, failures, study time and final grades for this subject. Your data will supply the charts and model comparisons.</p>
+    <div class="subject-buttons"><button class="btn primary" data-action="training">Train with grades</button><button class="textlink" data-action="graded-template">Graded CSV template</button></div></section>
+  </div>`;
+}
+function localGuide(){
+  const name=safe(subject[state.course]);
+  const steps=[
+    ['Prepare one subject','Use one row per student. Include first_grade (0–20), past_failures (0–3), study_band (1–4) and final_grade (0–20). For a 100-point scale, select that option in the upload settings.'],
+    ['Train in GradeLab','Select Train with grades and check the four columns. Include both pass and below-threshold examples. GradeLab fits regularized logistic regression and a decision tree up to three splits deep in your browser.'],
+    ['Check the evaluation','With 15 or more records and at least three of each outcome, GradeLab separates the outcomes and shuffles each group with seed 42. Approximately 60% train the models, 20% select a model by validation F1 and 20% test it. Smaller classes use all rows for training only.'],
+    ['Predict for new students','Use the predictor or choose Predict a class and upload a different class without final grades. Use the estimates for exploration. A new school, class or year may behave differently.'],
+    ['Explore the same task in Rattle','Prepare an outcome column from the final grade using Pass for 10 or above and Under10 otherwise. Keep the three numeric predictors, exclude final grades and identifiers, and compare Traditional Tree and Linear Logit in Rattle. Its fitting methods and partitions differ from the browser models.']
+  ];
+  return title('Rattle guide','Using historical grades for '+name+'.',courses())+`<section class="panel steps wide">${steps.map(([t,s],i)=>`<div class="step"><span>${i+1}</span><div><h2>${t}</h2><p>${s}</p></div></div>`).join('')}
+    <div class="subject-buttons"><button class="btn primary" data-action="training">Train with grades</button><button class="textlink" data-action="graded-template">Graded CSV template</button></div></section>`;
+}
 const pick = (key,choices,label) => `<label class="select"><select aria-label="${label}" data-choice="${key}">${Object.entries(choices).map(([val,t])=>`<option value="${val}" ${state[key]===val?'selected':''}>${t}</option>`).join('')}</select>${icon('chevron',16)}</label>`;
 const title = (t,s,controls='') => `<div class="spread heading"><div><h1>${t}</h1><p>${s}</p></div>${controls}</div>`;
 const panelTitle = (t,extra='')=> `<div class="spread panelTitle"><h2>${t}</h2>${extra}</div>`;
@@ -52,20 +92,23 @@ function ring(rate,caption,style='') {
 const seriesName = {G1:'First period',G2:'Second period',G3:'Final grade'};
 const seriesColor={G1:'mint',G2:'purple',G3:'blue'};
 function overview() {
-  const d=current(), g=d.scores.G3, total=sum(g), under=sum(g.slice(0,10));
-  const average=sum(g.map((n,i)=>n*i))/total, best=d.metrics.test[d.selected];
-  return `<section class="hero"><div><h1>Student performance prediction</h1>
-    <p>Explore student grades and compare prediction models built with Rattle.</p>
-    ${courses()}</div><img class="art" alt="" src="study.svg"></section>
+  const hero=`<section class="hero"><div><h1>Student performance prediction</h1>
+    <p>Explore grades, predict outcomes or train models with your own class data.</p>
+    ${courses()}</div><img class="art" alt="" src="study.svg"></section>`;
+  const d=current();
+  if(!d)return hero+subjectStart();
+  const g=d.scores.G3, total=sum(g), under=sum(g.slice(0,10));
+  const average=sum(g.map((n,i)=>n*i))/total, best=d.metrics?.test[d.selected];
+  return hero+sourceNote()+`
     <section class="stats" aria-label="Course summary">
       ${stat('people','sky','Total students',total)}
       ${stat('cap','lilac','Average final grade',average.toFixed(2),'/ 20')}
       ${stat('alert','peach','Below pass mark',under,'','Final grade below 10 out of 20.')}
-      ${stat('target','sea','Model accuracy',pct(evaluate(best).accuracy),'',names[d.selected]+' classified '+(best.tn+best.tp)+' of '+best.n+' test records correctly.')}
+      ${!best?stat('target','sea','Test accuracy','N/A'):stat('target','sea','Model accuracy',pct(evaluate(best).accuracy),'',names[d.selected]+' classified '+(best.tn+best.tp)+' of '+best.n+' test records correctly.')}
     </section>
     <div class="grid overview-grid">
     <section class="panel graph">${panelTitle('Grade distribution',`<div class="segment chart-switch" role="group" aria-label="Chart type">${['line','bar'].map(k=>btn('chart',k,icon(k,18),state.chart===k,k==='line'?'Line chart':'Bar chart')).join('')}</div>`)}
-      <div class="legend" aria-label="Visible grade series">${Object.keys(seriesName).map(k=>btn('series',k,dot(seriesColor[k])+seriesName[k],state.series.includes(k))).join('')}</div>
+      <div class="legend" aria-label="Visible grade series">${Object.keys(d.scores).map(k=>btn('series',k,dot(seriesColor[k])+seriesName[k],state.series.includes(k))).join('')}</div>
       <div class="chart-wrap"><div id="chart" tabindex="0" role="slider" aria-label="Grade frequency. Use left and right keys to explore grades." aria-valuemin="0" aria-valuemax="20" aria-valuenow="10"></div><div class="tip" role="tooltip" hidden></div></div>
       <div class="chart-caption">Grade out of 20</div>
     </section>
@@ -76,12 +119,11 @@ function overview() {
     </section></div>
     <div class="grid lower">
       <section class="panel">${panelTitle('Model performance','<a class="textlink" href="#models">Compare models</a>')}
-        <p class="small">Test accuracy on ${best.n} records</p>
-        ${rankings('accuracy','test')}
+        ${best?'<p class="small">Test accuracy on '+best.n+' records</p>'+rankings('accuracy','test'):'<p>More graded records are needed to estimate performance on unseen students.</p>'}
       </section>
       <section class="panel">${panelTitle('First grade and final outcome')}
         <p class="small">Share finishing below 10 by first-period grade</p>
-        <div class="bands">${d.bands.map(([n,b],i)=>bar(['0–7','8–9','10','11–12','13–20'][i],b/n,'warm',b+' of '+n)).join('')}</div>
+        <div class="bands">${d.bands.map(([n,b],i)=>bar(['0–7','8–9','10','11–12','13–20'][i],n?b/n:null,'warm',b+' of '+n)).join('')}</div>
       </section></div>
     <section class="panel callout"><span class="badge sky">${icon('spark',26)}</span><div><h2>Try a prediction</h2><p>See how a first grade, past failures and weekly study time affect both models.</p></div><a class="btn primary" href="#predictor">Open predictor</a></section>`;
 }
@@ -99,9 +141,9 @@ function drawChart(){
   if(!chart) return;
   const w=chart.clientWidth, h=chart.clientHeight;
   if(!w || !h) return;
-  const scores=current().scores, visible=Object.keys(seriesName).filter(k=>state.series.includes(k));
+  const scores=current().scores, visible=Object.keys(scores).filter(k=>state.series.includes(k));
   const max=Math.max(...visible.flatMap(k=>scores[k]));
-  const step=Math.ceil(max/20)*5, top=step*4;
+  const step=max<=16?Math.max(1,Math.ceil(max/4)):Math.ceil(max/20)*5, top=step*4;
   const pad=55, plotW=w-pad-17, bottom=h-27;
   const x=i=>pad+plotW*i/20, y=v=>bottom-(bottom-13)*v/top;
   const colors={G1:'#0DB799',G2:'#9460E8',G3:'#2D64F3'};
@@ -156,7 +198,7 @@ function drawChart(){
 
 function predictor(){
   const options=['Under 2 hours','2 to 5 hours','5 to 10 hours','Over 10 hours'];
-  return title('Student predictor','Try an example and compare both fitted models.',courses())+`
+  return title('Student predictor','Try an example and compare both fitted models.',courses())+sourceNote()+`
   <div class="grid paired">
     <section class="panel controls">
       ${panelTitle('Student inputs','<button class="textlink" data-action="reset">'+icon('reset',17)+'Reset</button>')}
@@ -167,14 +209,14 @@ function predictor(){
       <fieldset><legend>Weekly study time</legend><div class="choices pairs">${options.map((t,i)=>btn('band',i+1,t,state.band===i+1)).join('')}</div></fieldset>
       <p class="small">Predictions update as you change the inputs. Your entries stay in this browser.</p>
     </section>
-    <section class="panel output">${panelTitle('Predicted outcome')}
+    <section class="panel output">${panelTitle(current()?'Predicted outcome':'Estimated outcome · Proxy')}
       <div class="segment fit" role="group" aria-label="Prediction model">${['logit','tree'].map(k=>btn('model',k,names[k],state.model===k)).join('')}</div>
       <div id="estimate" aria-live="polite"></div>
     </section>
   </div>
   <section class="panel compare live">${panelTitle('How the models compare')}
     <div id="live-results"></div>
-    <p class="small">These estimates come from two schools in 2005–2006. They can help illustrate how a model works. A teacher should review individual circumstances before offering support.</p>
+    <p class="small">${trained.has(state.course)?'These estimates use models fitted to grades in this tab.':'The reference data come from two schools in 2005–2006.'} A teacher should review individual circumstances before offering support.</p>
   </section>`;
 }
 function updateEstimate(){
@@ -186,7 +228,7 @@ function updateEstimate(){
   const description=model==='tree' ?
     `${pred.leaf[2]}. In this training group, ${pred.leaf[0]} of ${pred.leaf[1]} students finished below 10.` :
     'The model combines all three inputs and flags a final grade below 10 when its estimated probability exceeds 50%.';
-  $('#estimate').innerHTML=`${ring(1-value,'Pass probability','pred')}<h3 class="${value>0.5?'amber':'green'}">${label(value)}</h3>
+  $('#estimate').innerHTML=`${ring(1-value,current()?'Pass probability':'Proxy pass estimate','pred')}<h3 class="${value>0.5?'amber':'green'}">${label(value)}</h3>
     <p>${description}</p>`;
   $('#live-results').innerHTML=['logit','tree'].map(k=>`<div class="forecast"><b>${names[k]}</b><div class="rail"><i style="width:${(1-pred[k])*100}%"></i></div><span>${pct(1-pred[k])} pass</span><strong>${label(pred[k])}</strong></div>`).join('');
 }
@@ -198,10 +240,12 @@ const metricNotes={
   f1:'The harmonic mean of precision and recall for final grades below 10.'
 };
 function models(){
+  if(!current())return title('Model comparison','No evaluation data for this subject yet.',courses())+subjectStart();
+  if(!current().metrics)return title('Model comparison','No held-out records are available.',courses())+sourceNote()+'<section class="panel wide"><h2>Evaluate on a separate group</h2><p>Upload at least 15 graded records with three or more of each outcome to compare validation and test scores.</p><button class="btn primary" data-action="training">Train with grades</button></section>';
   const d=current(), rows=d.metrics[state.part], m=rows[state.model], chosen=d.selected;
   const partition=state.part==='test'?'Test':'Validation';
   const row=(k)=>`<tr class="${state.model===k?'highlight':''}"><th scope="row">${names[k]}</th>${Object.values(evaluate(rows[k])).map(v=>`<td>${pct(v)}</td>`).join('')}<td>${rows[k].fn}</td><td>${rows[k].fp}</td></tr>`;
-  return title('Model comparison','Compare the fitted models with two simple benchmarks.',courses())+`
+  return title('Model comparison','Compare the fitted models with two simple benchmarks.',courses())+sourceNote()+`
     <div class="spread partitions"><div class="segment" role="group" aria-label="Evaluation partition">${btn('part','test','Test set',state.part==='test')}${btn('part','validation','Validation set',state.part==='validation')}</div><span>${m.n} records · ${m.tp+m.fn} below 10</span></div>
     <div class="grid paired">
     <section class="panel compare">${panelTitle('Performance',pick('metric',metricNames,'Performance metric'))}
@@ -215,10 +259,11 @@ function models(){
     <section class="panel wide">${panelTitle(partition+' results')}
     <div class="scroll"><table><thead><tr><th>Method</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1 score</th><th>Missed</th><th>False alarms</th></tr></thead>
     <tbody>${methods.map(row).join('')}</tbody></table></div>
-    <p>The project selected <b>${names[chosen].toLowerCase()}</b> for ${subject[state.course].toLowerCase()} based on validation F1. ${chosen==='tree'?'Both fitted models tied, so the simpler tree was selected.':'It scored higher than the tree on validation.'} The grade rule flags first-period grades below 10. Always pass predicts a pass for everyone.</p>
+    <p>The project selected <b>${names[chosen].toLowerCase()}</b> for ${safe(subject[state.course])} based on validation F1. ${evaluate(d.metrics.validation.tree).f1===evaluate(d.metrics.validation.logit).f1?'Both fitted models tied, so the tree was selected.':'It scored higher on validation.'} The grade rule flags first-period grades below 10. Always pass predicts a pass for everyone.</p>
     <button class="btn" data-action="csv">${icon('download',17)}Export results</button></section>`;
 }
 function guide(){
+  if(!COURSES[state.course]||trained.has(state.course))return localGuide();
   const d=current(), math=state.course==='math', m=d.metrics.test[d.selected];
   const steps=[
     ['Set up Rattle','Install <a href="https://cran.r-project.org/" target="_blank" rel="noopener">R</a> and the <a href="https://github.com/gjwgit/rattle/tree/dev/installers" target="_blank" rel="noopener">Rattle 6 desktop app</a>. Open Settings. Use seed 42 and turn off Random Partition each Model Build. Set Training to 60%, Validation (or Tuning) to 20% and Testing to 20%.'],
@@ -240,7 +285,7 @@ function guide(){
 }
 function exportMetrics(){
   const rows=current().metrics[state.part];
-  const csv=['course,split,method,n,tp,fp,fn,tn,accuracy,precision,recall,f1',...methods.map(k=>[state.course,state.part,k,...['n','tp','fp','fn','tn'].map(v=>rows[k][v]),...Object.values(evaluate(rows[k]))].join(','))].join('\r\n');
+  const csv=['course,split,method,n,tp,fp,fn,tn,accuracy,precision,recall,f1,model_source',...methods.map(k=>[StudentData.csvCell(subject[state.course]),state.part,k,...['n','tp','fp','fn','tn'].map(v=>rows[k][v]),...Object.values(evaluate(rows[k])),StudentData.csvCell(modelSource(state.course))].join(','))].join('\r\n');
   const link=document.createElement('a');
   link.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
   link.download=state.course+'-'+state.part+'-metrics.csv';
@@ -268,7 +313,7 @@ function render(){
   $$('nav a,.upload-link').forEach(a=>{if(a.hash==='#'+view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   $('#main').innerHTML={overview,predictor,models,guide,upload:uploadView}[view]();
   if(view==='upload')bindUpload();
-  if(view==='overview'){
+  if(view==='overview'&&$('#chart')){
     drawChart();
     watcher=new ResizeObserver(drawChart); watcher.observe($('#chart'));
   } else if(view==='predictor'){
@@ -277,20 +322,58 @@ function render(){
   }
 }
 function selectCourse(c){
-  state.course=c;
-  state.model=current().selected;
+  state.course=batch.course=c;
+  state.model=batch.model=defaultModel(c);
+  state.series=['G1','G3'];
+  batch.rows=null;batch.error='';batch.success=false;
 }
+function openMode(training){
+  batch.training=training;
+  batch.success=false;batch.rows=null;batch.error='';
+  if(route()==='upload')render();else location.hash='upload';
+}
+const customDialog=$('#custom-subject');
+$('#subject-cancel').onclick=()=>customDialog.close();
+$('#subject-form').onsubmit=e=>{
+  e.preventDefault();
+  const input=$('#subject-name'), name=input.value.trim().replace(/\s+/g,' ');
+  if(!name){input.setCustomValidity('Enter a subject name.');input.reportValidity();return}
+  let id=Object.keys(subject).find(k=>subject[k].toLowerCase()===name.toLowerCase());
+  if(!id){id='custom'+Object.keys(subject).length;subject[id]=name}
+  customDialog.close();
+  selectCourse(id);render();
+};
+$('#subject-name').oninput=e=>e.target.setCustomValidity('');
+$('#main').addEventListener('change',e=>{
+  const field=e.target.dataset.subject, v=e.target.value;
+  if(!field)return;
+  if(v==='new'){
+    e.target.value=state.course;
+    $('#subject-name').value='';$('#subject-name').setCustomValidity('');
+    customDialog.showModal();$('#subject-name').focus();return;
+  }
+  if(field==='reference'){references.set(state.course,v);batch.rows=null;state.model=batch.model=defaultModel(state.course)}
+  else selectCourse(v);
+  render();
+  $('[data-subject="'+field+'"]')?.focus({preventScroll:true});
+});
 $('#main').addEventListener('click',e=>{
   const node=e.target.closest('[data-action]');
   if(!node)return;
   const {action:k,value:v}=node.dataset;
   if(k==='csv')return exportMetrics();
   if(k==='files')return openFiles();
+  if(k==='training'||k==='score-class')return openMode(k==='training');
+  if(k==='graded-template')return downloadTemplate(true);
+  if(k==='forget'){
+    if(!confirm('Remove the models and summaries for '+subject[state.course]+' from this tab?'))return;
+    trained.delete(state.course);selectCourse(state.course);render();return;
+  }
   if(k==='course') selectCourse(v);
   else if(k==='series'){
     if(state.series.includes(v)&&state.series.length===1) return;
     state.series=state.series.includes(v)?state.series.filter(a=>a!==v):[...state.series,v];
-  }else if(k==='reset')Object.assign(state,{grade:9,failures:0,band:2,model:current().selected});
+  }else if(k==='reset')Object.assign(state,{grade:9,failures:0,band:2,model:defaultModel(state.course)});
   else state[k]=['failures','band'].includes(k)?Number(v):v;
   render();
   $(`[data-action="${k}"]${v?'[data-value="'+v+'"]':''}`)?.focus({preventScroll:true});
@@ -304,7 +387,7 @@ $('#main').addEventListener('change',e=>{
 });
 window.addEventListener('hashchange',()=>{
   if(location.hash==='#main'){ $('#main').focus(); return; }
-  if(route()==='predictor'&&!['tree','logit'].includes(state.model))state.model=current().selected;
+  if(route()==='predictor'&&!['tree','logit'].includes(state.model))state.model=defaultModel(state.course);
   render();
   window.scrollTo(0,0);
   $('#main').focus({preventScroll:true});

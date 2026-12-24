@@ -6,7 +6,7 @@
   <meta name="description" content="Compare student grades, explore Rattle's decision tree and logistic regression models, and try a first-period prediction.">
   <title>GradeLab · Student performance prediction using Rattle</title>
   <link rel="icon" href="mark.svg">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=subjects4">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -19,23 +19,36 @@
       <a href="#guide">Rattle guide</a>
     </nav>
     <div class="header-actions">
-      <a class="btn primary upload-link" href="#upload" aria-label="Upload dataset"><span data-icon="upload"></span>Upload dataset</a>
+      <a class="btn primary upload-link" href="#upload" aria-label="Upload dataset"><span data-icon="upload"></span><span class="upload-label">Upload<span class="upload-detail"> dataset</span></span></a>
       <button class="btn source" id="source" aria-label="Source code" title="Source code"><span data-icon="code"></span><span class="code-label">Source code</span></button>
+      <a class="btn github-link" href="https://github.com/iasvenu07/student-academic-performance-prediction-using-rattle" target="_blank" rel="noopener noreferrer" aria-label="GitHub repository (opens in a new tab)" title="GradeLab on GitHub">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.55v-2.14c-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.34.96.1-.75.4-1.25.73-1.54-2.55-.29-5.23-1.28-5.23-5.69 0-1.25.44-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.16 1.18a10.96 10.96 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.62 1.59.23 2.76.11 3.05.74.81 1.18 1.84 1.18 3.09 0 4.42-2.69 5.39-5.25 5.68.42.36.78 1.06.78 2.14v3.15c0 .3.21.66.79.55A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+        <span>GitHub</span>
+      </a>
     </div>
   </div></header>
   <main class="container" id="main" tabindex="-1"><noscript>Enable JavaScript to explore the grades and predictions.</noscript></main>
   <footer class="container"><span>GradeLab &nbsp;/&nbsp; Student Academic Performance Prediction Using Rattle</span>
   <a href="https://doi.org/10.24432/C5TG7T" target="_blank" rel="noopener">UCI Student Performance dataset</a></footer>
+  <dialog id="custom-subject" aria-labelledby="custom-title">
+    <form id="subject-form">
+      <h2 id="custom-title">Add a custom subject</h2>
+      <p>Use this subject for predictions or train models with graded records. It stays in this tab until you reload.</p>
+      <label for="subject-name">Subject name</label>
+      <input id="subject-name" name="subject" type="text" required maxlength="48" placeholder="e.g. Economics" autocomplete="off">
+      <div class="subject-buttons"><button type="submit" class="btn primary">Add subject</button><button type="button" id="subject-cancel" class="btn">Cancel</button></div>
+    </form>
+  </dialog>
   <dialog id="files" aria-labelledby="files-heading">
     <div class="spread"><h2 id="files-heading">Project files</h2><button class="iconbtn" aria-label="Close" id="close"><span data-icon="close"></span></button></div>
-    <p>Explore the code behind the charts and predictions, or read the full analysis.</p>
+    <p>Browse the <a href="https://github.com/iasvenu07/student-academic-performance-prediction-using-rattle" target="_blank" rel="noopener noreferrer">GitHub repository</a> for the full project, or download individual files below.</p>
     <div id="downloads"></div>
     <p class="small">The website runs entirely in your browser. The R analysis uses the two original UCI course files.</p>
   </dialog>
   <script src="data.js"></script>
-  <script src="models.js"></script>
-  <script src="dataset.js"></script>
-  <script src="upload.js"></script>
-  <script src="app.js"></script>
+  <script src="models.js?v=subjects4"></script>
+  <script src="dataset.js?v=subjects4"></script>
+  <script src="upload.js?v=subjects4"></script>
+  <script src="app.js?v=subjects4"></script>
 </body>
 </html>

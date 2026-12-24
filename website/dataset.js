@@ -167,13 +167,16 @@ const StudentData = (() => {
       id:find(['studentid','rollnumber','rollno','registrationnumber','id','studentname','name','student']),
       grade:find(['firstgrade','g1','firstperiodgrade','firsttermgrade','firstperiod','grade1','firstterm','firstperiodscore','firsttermmarks','firstmarks']),
       failures:find(['pastfailures','failures','previousfailures','priorfailures','previousclassfailures','pastclassfailures','failedclasses']),
+      final:find(['finalgrade','g3','finalscore','finalmarks','finalexamgrade','finalexam','grade3','final','finalmark','finalresult']),
       study,unit:keys[study]?.includes('hour')?'hours':'band',scale:'20'
     };
   }
-  function score(table,map,course,model){
+  function parseRecords(table,map,training=false){
     const required=[map.grade,map.failures,map.study];
     if(required.some(i=>i<0))fail('Choose a column for the first grade, previous failures and study time.');
-    const indices=[...required,...(map.id>=0?[map.id]:[])];
+    if(training&&!(map.final>=0))fail('Choose a final grade column such as final_grade or G3.');
+    if(!training&&required.includes(detect(table.headers).final))fail('Final grades cannot be used as predictors. Choose a different column.');
+    const indices=[...required,...(training?[map.final]:map.id>=0?[map.id]:[])];
     if(new Set(indices).size!==indices.length)fail('Choose a different column for each field.');
     const number=val=>/^\d+(?:[.,]\d+)?$/.test(val||'')?Number(val.replace(',','.')):NaN;
     return table.records.map(({row,num})=>{
@@ -188,7 +191,26 @@ const StudentData = (() => {
       if(!Number.isInteger(failures)||failures>3)errors.push('Failures must be 0, 1, 2 or 3');
       if(!Number.isFinite(rawStudy)||(hours?rawStudy>168:!Number.isInteger(band)||band<1||band>4))errors.push(hours?'Weekly hours must be 0–168':'Study band must be 1–4');
       const result={num,id,grade,failures,band};
-      if(errors.length)return {...result,error:errors.join(' · ')};
+      if(training){
+        const final=number(row[map.final]);
+        if(!Number.isFinite(final)||final>Number(map.scale)||(!percent&&!Number.isInteger(final)))
+          errors.push(percent?'Final grade must be 0–100':'Final grade must be a whole number from 0–20');
+        // Preserve the 50/100 threshold even for a score of 49/100.
+        result.final=percent?Math.floor(final/5):final;
+      }
+      return errors.length?{...result,error:errors.join(' · ')}:result;
+    });
+  }
+  function train(table,map,sample=false){
+    const records=parseRecords(table,map,true);
+    const bad=records.filter(r=>r.error);
+    if(bad.length)fail('Check '+bad.length+' record(s) before training. '+bad.slice(0,3).map(r=>'Row '+r.num+' – '+r.error).join('. '));
+    return fitSubject(records,sample);
+  }
+  function score(table,map,course,model){
+    return parseRecords(table,map).map(result=>{
+      if(result.error)return result;
+      const {grade,failures,band}=result;
       const p=predict(course,grade,failures,band);
       return {...result,logit:1-p.logit,tree:1-p.tree,flag:p[model]>0.5};
     });
@@ -199,9 +221,10 @@ const StudentData = (() => {
     return '"'+s.replaceAll('"','""')+'"';
   }
   function exportRows(rows,course,model){
-    const head=['record','student_id','course','first_grade','past_failures','study_band','model','prediction','pass_probability','logistic_pass_probability','tree_pass_probability','error'];
+    const source=modelSource(course);
+    const head=['record','student_id','course','first_grade','past_failures','study_band','model','prediction','pass_probability','logistic_pass_probability','tree_pass_probability','error','subject','model_source'];
     return [head.join(','),...rows.map(r=>[r.num,r.id,course,...(r.error?['','','']:[r.grade,r.failures,r.band]),model,
-      r.error?'':r.flag?'Under10':'Pass',...[model,'logit','tree'].map(k=>r.error?'':r[k].toFixed(8)),r.error||''].map(csvCell).join(','))].join('\r\n');
+      r.error?'':r.flag?'Under10':'Pass',...[model,'logit','tree'].map(k=>r.error?'':r[k].toFixed(8)),r.error||'',subject[course],source].map(csvCell).join(','))].join('\r\n');
   }
-  return {load,csv,detect,score,exportRows};
+  return {load,csv,detect,score,exportRows,train,csvCell};
 })();

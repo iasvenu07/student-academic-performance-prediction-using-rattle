@@ -351,9 +351,17 @@ dialog p{margin-top:10px}
   .header-actions .btn{padding-inline:11px}
   .file-info{flex-wrap:wrap}
 }
-@media(max-width:1020px){
+@media(max-width:1230px){
+  .header-actions .github-link span{display:none}
+  .header-actions .github-link{width:42px;height:42px;padding:0}
+}
+@media(max-width:1150px){
   .header-actions .source .code-label{display:none}
   .header-actions .source{width:42px;height:42px}
+}
+@media(min-width:901px) and (max-width:980px){
+  .header-in{gap:10px}
+  header nav{gap:11px}
 }
 @media(max-width:900px){
   .header-actions .source .code-label{display:inline}
@@ -363,11 +371,16 @@ dialog p{margin-top:10px}
   .file-info .map-label .select{flex:1}
   .batch-legend .rate{margin-left:0}
 }
-@media(max-width:565px){
-  .header-actions{gap:7px}
+@media(max-width:620px){
   .header-actions .source .code-label{display:none}
-  .header-actions .source{width:36px;height:37px}
+  .header-actions .source{width:42px}
+}
+@media(max-width:565px){
+  header nav{gap:0}
+  .header-actions{gap:7px}
+  .header-actions .source,.header-actions .github-link{width:36px;height:37px}
   .header-actions .btn{padding:7px 10px;font-size:.835rem;gap:6px;min-height:37px}
+  .header-actions .btn.github-link{padding:0}
   .header-actions svg{width:17px}
   #batch-page .heading{gap:12px}
   #batch-page .heading .btn{width:100%}
@@ -390,9 +403,60 @@ dialog p{margin-top:10px}
   .batch-legend{display:grid;gap:8px}
   .batch-table .scroll{mask-image:none}
 }
-@media(max-width:365px){
-  .header-actions .upload-link span{display:none}
+@media(max-width:450px){
+  .header-actions .upload-detail{display:none}
+}
+@media(max-width:385px){
+  .header-actions .upload-link [data-icon]{display:none}
   .header-actions .btn{padding-inline:7px;font-size:.79rem}
   .header-in{column-gap:7px}
+}
+
+
+/* Subject controls and local training */
+.subject-pick,.reference{display:flex;align-items:center;gap:12px;font-size:.9rem;font-weight:650;max-width:100%}
+.subject-pick .select,.reference .select{min-width:0}
+.subject-pick select{width:225px;max-width:100%;font-weight:650;padding:10px 37px 10px 14px;font-size:.97rem;border-radius:11px;box-shadow:0 2px 4px #1338810a;text-overflow:ellipsis}
+.hero .subject-pick{margin-top:20px;width:fit-content}
+.subject-pick select:hover,.reference select:hover{border-color:#7398e9}
+.subject-note,.subject-buttons,.upload-modes{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.subject-note,.training-note{margin-top:14px;padding:16px 20px;border:1px solid #ead6ae;background:#fffbf2;border-radius:14px}
+.subject-note>div{flex:1 1 310px;min-width:0}
+.subject-note p,.training-note{font-size:.91rem;line-height:1.5}
+.subject-note b,.settings h2,.subject-start h2,.subject-start p,.trained-links h2,.training-note,.heading p{overflow-wrap:anywhere}
+.subject-note.fitted{background:#edfbf6;border-color:#b7e8d9}
+.training-note{background:#eef5ff;border-color:#cadbf9}
+.subject-note .reference{font-size:.84rem;gap:8px;flex-wrap:wrap}
+.subject-buttons{margin-top:19px;gap:12px}
+.subject-start .panel{display:flex;flex-direction:column;align-items:flex-start}
+.subject-start h2{margin:16px 0 7px}
+.subject-start p{margin-bottom:22px;max-width:52ch}
+.subject-start .subject-buttons{margin-top:auto}
+#subject-form label{display:block;margin:20px 0 6px;font-weight:620}
+#subject-name{width:100%;background:white;border:1px solid #cdd6e8;padding:12px 14px;border-radius:10px}
+.trained-links{margin-top:var(--gap)}
+.upload-modes{margin:12px 0}
+.upload-modes .segment{background:#e9eef9}
+.upload-modes .segment button{padding:10px 16px}
+@media(max-width:740px){
+  .hero .subject-pick{margin-top:14px}
+  .hero .subject-pick select{width:188px}
+  .hero p{max-width:57%}
+  .subject-note{gap:10px;padding:15px}
+  .subject-note .badge{display:none}
+  .subject-pick{width:100%}
+  .subject-pick .select{flex:1}
+  .subject-pick select{width:100%}
+}
+@media(max-width:565px){
+  .hero .art{max-height:104px;top:10px}
+  .hero p{max-width:none;margin-top:16px}
+  .hero .subject-pick{width:100%}
+  .hero .subject-pick select{width:100%;font-size:.89rem}
+  .upload-modes .segment{width:100%}
+  .upload-modes .segment button{flex:1;font-size:.85rem;padding:10px 4px}
+  .upload-modes>.btn{width:100%}
+  .subject-buttons .btn{flex:1}
+  .reference{width:100%}
 }
 
