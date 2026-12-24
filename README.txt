@@ -26,6 +26,34 @@ Export results saves the selected course and split as a CSV with scores
 given as proportions from 0 to 1. The positive class is Under10.
 The Rattle guide gives steps for reproducing each course.
 
+Subjects and training
+---------------------
+Choose Mathematics, Portuguese, English, Physics, Chemistry, Biology,
+Computer Science, History or Geography in the Subject menu. Custom subject
+adds a name for this tab. Only Mathematics and Portuguese have built-in
+data from UCI. Other subjects start with a proxy estimate. English and
+History default to Portuguese and the rest to Mathematics. Change Reference
+subject to try the other model. These are illustrative estimates and have
+not been validated for a different subject.
+
+In Upload dataset, choose one subject and Train with grades. Use a file
+of historical records with first_grade, past_failures, study_band and
+final_grade (or G1, failures, studytime and G3). Use the same grade scale
+for both grades. The graded CSV template is fictional. Replace its sample
+rows with your own data. Do not mix different subjects in a file. Include
+both outcomes, with 10/20 or 50/100 as the minimum passing grade.
+
+Train subject models fits L2-regularized logistic regression and a small
+Gini decision tree to the three input fields in this tab. The final grade
+determines the label and is never a feature. With at least 15 records and
+at least 3 of each outcome, a seeded stratified split reserves about 20%
+for validation and 20% for testing. Validation F1 selects a default model.
+Smaller datasets train on all rows without reporting test metrics. Scores
+from a small test group may be unstable. Use a different file for scoring
+new students. No records are sent to a server. Remove models restores the
+default for the selected subject. Reloading clears all data and models.
+The original Rattle report and R script cover the two UCI courses only.
+
 Upload dataset
 --------------
 Choose Upload dataset to score a class. Try the sample data or choose the
@@ -43,7 +71,8 @@ Weekly study hours below 2, from 2 through 5, above 5 through 10 and over
 Avoid using personal information when anonymous identifiers are sufficient.
 Filter rows to review issues. Download results exports all rows with both
 pass probabilities on a 0 to 1 scale. These are existing model predictions.
-Uploading data does not retrain the models or change the Overview cohort.
+Predict a class does not retrain the models or change the Overview cohort.
+The CSV includes subject and model_source for each prediction.
 
 Source files
 ------------

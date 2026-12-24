@@ -41,5 +41,46 @@ const file=(p,name=require('node:path').basename(p))=>new File([fs.readFileSync(
  const converted=D.score(t,{...D.detect(t.headers),scale:'100'},'math','logit')[0];
  assert.equal(converted.band,3);assert.equal(converted.grade,15);
  console.log('Input validation, export and conversions passed.');
+// Test the built-in proxies, then train a local model for one subject.
+vm.runInContext(fs.readFileSync(web+'upload.js','utf8'),ctx);
+const {subjects,trainedModels,source,example:historyCSV,raw,predictFor}=vm.runInContext(
+  '({subjects:subject,trainedModels:trained,source:modelSource,example:gradedCSV,raw:exampleCSV,predictFor:predict})',ctx);
+const graded=D.csv(historyCSV), mapping=D.detect(graded.headers), ungraded=D.csv(raw);
+assert.equal(Object.keys(subjects).length,9);
+for(const c of Object.keys(subjects).slice(2)){
+  const ref=['english','history'].includes(c)?'portuguese':'math';
+  assert.match(source(c),/Proxy estimate/);
+  assert.deepEqual(predictFor(c,9,0,2),predictFor(ref,9,0,2));
+}
+const fit=D.train(graded,mapping), second=D.train(graded,mapping);
+assert.deepEqual(fit.metrics,second.metrics);
+assert.equal(fit.sizes.reduce((a,b)=>a+b),24);
+assert.equal(fit.scores.G3.reduce((a,b)=>a+b),24);
+for(const part of ['test','validation'])for(const stats of Object.values(fit.metrics[part])){
+  assert.equal(stats.tp+stats.tn+stats.fp+stats.fn,stats.n);
+  assert.ok(stats.tp+stats.fn>0&&stats.fp+stats.tn>0);
+}
+trainedModels.set('physics',fit);
+assert.match(source('physics'),/Trained in this tab/);
+assert.match(source('chemistry'),/Proxy estimate/);
+assert.notEqual(predictFor('physics',12,0,2).logit,predictFor('math',12,0,2).logit);
+for(let g=0;g<=20;g++)for(let f=0;f<4;f++)for(let b=1;b<=4;b++){
+  const p=predictFor('physics',g,f,b);
+  for(const k of ['tree','logit'])assert.ok(p[k]>=0&&p[k]<=1);
+}
+const scored=D.score(ungraded,D.detect(ungraded.headers),'physics','logit');
+assert.equal(scored.length,8);
+assert.match(D.exportRows(scored,'physics','logit'),/Trained in this tab/);
+assert.match(D.exportRows(scored,'biology','logit'),/Proxy estimate/);
+const scaled=D.csv('G1,failures,studytime,G3\n40,1,2,49\n60,0,3,50');
+const tiny=D.train(scaled,{...D.detect(scaled.headers),scale:'100'});
+assert.equal(tiny.metrics,null);
+assert.equal(tiny.scores.G3[9],1);assert.equal(tiny.scores.G3[10],1);
+assert.throws(()=>D.train(ungraded,D.detect(ungraded.headers)),/final grade column/);
+assert.throws(()=>D.train(graded,{...mapping,final:mapping.grade}),/different column/);
+assert.throws(()=>D.train(scaled,D.detect(scaled.headers)),/before training/);
+assert.throws(()=>D.train(D.csv('G1,failures,studytime,G3\n11,1,1,10\n14,1,2,14'),D.detect(scaled.headers)),/both passing/);
+trainedModels.clear();
+console.log('All subjects, local training, holdout counts, scale conversion and source labels passed.');
 })().catch(e=>{console.error(e.message,e.stack);process.exit(1)});
 

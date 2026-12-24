@@ -1,6 +1,6 @@
 """Build the source download and the standalone HTML using only Python's standard library."""
 from pathlib import Path
-import base64, zipfile, json, shutil
+import base64, zipfile, json, re, shutil
 
 P = Path(__file__).resolve().parent
 web = P / 'website'
@@ -10,7 +10,12 @@ shutil.copyfile(P/'Rattle'/'analysis.R', web/'analysis.R')
 
 def uri(f,mime):
     return 'data:'+mime+';base64,'+base64.b64encode((web/f).read_bytes()).decode()
-def read(f):return (web/f).read_text(encoding='utf8')
+def read(f):
+    text = (web/f).read_text(encoding='utf8')
+    # The hosted page versions its assets. Offline bundles inline the local copies.
+    if f == 'index.html':
+        text = re.sub(r'(\.(?:css|js))\?v=[\w.-]+(?=")', r'\1', text)
+    return text
 
 # Only publish the public app resources, never local class files.
 assets_to_include = [
