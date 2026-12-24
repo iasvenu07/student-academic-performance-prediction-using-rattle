@@ -1,15 +1,20 @@
 # GradeLab | Student Academic Performance Prediction Using Rattle
 
+**[Open the live GradeLab website](https://gradelab-rattle-analytics.sturdylorikeet8.chatgpt.site/)** · [Upload a dataset and predict performance](https://gradelab-rattle-analytics.sturdylorikeet8.chatgpt.site/#upload)
+
 GradeLab estimates whether a student's final grade will reach **10 out of 20** in Mathematics or Portuguese. Explore the original grade distributions, compare a decision tree with logistic regression, and score a single example or a whole class. The website runs in the browser without a server, API key or external model service.
 
 [Project report (PDF)](website/report.pdf) · [Editable report (Word)](docs/Student%20Performance%20Report.docx) · [Rattle guide](Rattle/README.txt) · [Upload template](examples/GradeLab-template.csv)
 
 ## Try it in a minute
 
-1. Choose **Code → Download ZIP** on GitHub and extract the archive.
-2. Open [offline/GradeLab.html](offline/GradeLab.html) in a current browser. You can also open [website/index.html](website/index.html) with its companion files.
-3. Select **Upload dataset → Try sample data**. Check the course, model and column mapping, then choose **Predict performance**.
-4. Review pass estimates, filter rows with problems and download the results CSV. Use **Predictor** to explore one case at a time.
+1. Open the [live predictor](https://gradelab-rattle-analytics.sturdylorikeet8.chatgpt.site/#upload) in a browser. No sign-in is required.
+2. Select **Try sample data** or choose your own file. Check the course, model and column mapping.
+3. Select **Predict performance** to review pass estimates, filter rows with problems and download the results CSV. Use **Predictor** to explore one case at a time.
+
+### Run offline
+
+Choose **Code → Download ZIP** on GitHub and extract the archive. Open [offline/GradeLab.html](offline/GradeLab.html) in a current browser. You can also open [website/index.html](website/index.html) with its companion files.
 
 For a local development server, run `python -m http.server 8000 --bind 127.0.0.1 --directory website` in the repository root and visit <http://127.0.0.1:8000>.
 
