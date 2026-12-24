@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Compare student grades, explore Rattle's decision tree and logistic regression models, and try a first-period prediction.">
+  <title>GradeLab · Student performance prediction using Rattle</title>
+  <link rel="icon" href="mark.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header><div class="container header-in">
+    <a href="#overview" class="brand" aria-label="GradeLab home"><img src="mark.svg" width="40" height="40" alt="">Grade<span>Lab</span></a>
+    <nav aria-label="Project">
+      <a href="#overview">Overview</a>
+      <a href="#predictor">Predictor</a>
+      <a href="#models">Model comparison</a>
+      <a href="#guide">Rattle guide</a>
+    </nav>
+    <div class="header-actions">
+      <a class="btn primary upload-link" href="#upload" aria-label="Upload dataset"><span data-icon="upload"></span>Upload dataset</a>
+      <button class="btn source" id="source" aria-label="Source code" title="Source code"><span data-icon="code"></span><span class="code-label">Source code</span></button>
+    </div>
+  </div></header>
+  <main class="container" id="main" tabindex="-1"><noscript>Enable JavaScript to explore the grades and predictions.</noscript></main>
+  <footer class="container"><span>GradeLab &nbsp;/&nbsp; Student Academic Performance Prediction Using Rattle</span>
+  <a href="https://doi.org/10.24432/C5TG7T" target="_blank" rel="noopener">UCI Student Performance dataset</a></footer>
+  <dialog id="files" aria-labelledby="files-heading">
+    <div class="spread"><h2 id="files-heading">Project files</h2><button class="iconbtn" aria-label="Close" id="close"><span data-icon="close"></span></button></div>
+    <p>Explore the code behind the charts and predictions, or read the full analysis.</p>
+    <div id="downloads"></div>
+    <p class="small">The website runs entirely in your browser. The R analysis uses the two original UCI course files.</p>
+  </dialog>
+  <script src="data.js"></script>
+  <script src="models.js"></script>
+  <script src="dataset.js"></script>
+  <script src="upload.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
