@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+~$*
+.env*
+node_modules/
+.Rhistory
+.RData
+.Rproj.user/
+Rattle/rerun/
+private/
+uploads/
+downloads/
+.DS_Store
+Thumbs.db
+
+
+docs/generated/
