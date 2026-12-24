@@ -1,0 +1,114 @@
+Student Academic Performance Prediction Using Rattle
+Output from the Rattle 6.5.67 model and evaluation templates run in R.
+Each row is an actual class. Each column is a predicted class.
+COUNT gives records. PROP gives percentages of the full partition.
+Error is the percentage misclassified within each actual class.
+rpart is the traditional tree. linear is logistic regression.
+
+COURSE   math 
+> rpart_validation_COUNT
+         Predicted
+Actual    Pass Under10 Error
+  Pass      41       7  14.6
+  Under10   13      18  41.9
+> rpart_validation_PROP
+         Predicted
+Actual    Pass Under10 Error
+  Pass    51.9     8.9  14.6
+  Under10 16.5    22.8  41.9
+> rpart_validation_ERROR_MATRIX_SUMMARY: 
+Overall Error = 25.32%; Average Error = 28.26%.
+
+> linear_validation_COUNT
+         Predicted
+Actual    Pass Under10 Error
+  Pass      42       6  12.5
+  Under10   12      19  38.7
+> linear_validation_PROP
+         Predicted
+Actual    Pass Under10 Error
+  Pass    53.2     7.6  12.5
+  Under10 15.2    24.1  38.7
+> linear_validation_ERROR_MATRIX_SUMMARY: 
+Overall Error = 22.78%; Average Error = 25.60%.
+
+> rpart_test_COUNT
+         Predicted
+Actual    Pass Under10 Error
+  Pass      48       2   4.0
+  Under10    8      21  27.6
+> rpart_test_PROP
+         Predicted
+Actual    Pass Under10 Error
+  Pass    60.8     2.5   4.0
+  Under10 10.1    26.6  27.6
+> rpart_test_ERROR_MATRIX_SUMMARY: 
+Overall Error = 12.66%; Average Error = 15.79%.
+
+> linear_test_COUNT
+         Predicted
+Actual    Pass Under10 Error
+  Pass      49       1   2.0
+  Under10    8      21  27.6
+> linear_test_PROP
+         Predicted
+Actual    Pass Under10 Error
+  Pass    62.0     1.3   2.0
+  Under10 10.1    26.6  27.6
+> linear_test_ERROR_MATRIX_SUMMARY: 
+Overall Error = 11.39%; Average Error = 14.79%.
+
+
+COURSE   portuguese 
+> rpart_validation_COUNT
+         Predicted
+Actual    Pass Under10 Error
+  Pass     102       6   5.6
+  Under10    8      13  38.1
+> rpart_validation_PROP
+         Predicted
+Actual    Pass Under10 Error
+  Pass    79.1     4.7   5.6
+  Under10  6.2    10.1  38.1
+> rpart_validation_ERROR_MATRIX_SUMMARY: 
+Overall Error = 10.85%; Average Error = 21.83%.
+
+> linear_validation_COUNT
+         Predicted
+Actual    Pass Under10 Error
+  Pass     102       6   5.6
+  Under10    8      13  38.1
+> linear_validation_PROP
+         Predicted
+Actual    Pass Under10 Error
+  Pass    79.1     4.7   5.6
+  Under10  6.2    10.1  38.1
+> linear_validation_ERROR_MATRIX_SUMMARY: 
+Overall Error = 10.85%; Average Error = 21.83%.
+
+> rpart_test_COUNT
+         Predicted
+Actual    Pass Under10 Error
+  Pass     108       8   6.9
+  Under10    3      12  20.0
+> rpart_test_PROP
+         Predicted
+Actual    Pass Under10 Error
+  Pass    82.4     6.1   6.9
+  Under10  2.3     9.2  20.0
+> rpart_test_ERROR_MATRIX_SUMMARY: 
+Overall Error = 8.40%; Average Error = 13.45%.
+
+> linear_test_COUNT
+         Predicted
+Actual    Pass Under10 Error
+  Pass     108       8   6.9
+  Under10    3      12  20.0
+> linear_test_PROP
+         Predicted
+Actual    Pass Under10 Error
+  Pass    82.4     6.1   6.9
+  Under10  2.3     9.2  20.0
+> linear_test_ERROR_MATRIX_SUMMARY: 
+Overall Error = 8.40%; Average Error = 13.45%.
+

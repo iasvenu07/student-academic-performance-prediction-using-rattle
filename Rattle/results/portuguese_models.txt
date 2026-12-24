@@ -1,0 +1,30 @@
+n= 389 
+
+node), split, n, loss, yval, (yprob)
+      * denotes terminal node
+
+1) root 389 64 Pass (0.835476 0.164524)  
+  2) first_grade>=8.5 336 19 Pass (0.943452 0.056548) *
+  3) first_grade< 8.5 53  8 Under10 (0.150943 0.849057) *
+
+Call:
+glm(formula = outcome ~ ., family = binomial(link = "logit"), 
+    data = tr)
+
+Coefficients:
+              Estimate Std. Error z value Pr(>|z|)    
+(Intercept)   12.75900    1.86879   6.827 8.65e-12 ***
+first_grade   -1.51296    0.20390  -7.420 1.17e-13 ***
+past_failures  0.22213    0.26339   0.843    0.399    
+study_band    -0.02164    0.29574  -0.073    0.942    
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+(Dispersion parameter for binomial family taken to be 1)
+
+    Null deviance: 347.84  on 388  degrees of freedom
+Residual deviance: 139.96  on 385  degrees of freedom
+AIC: 147.96
+
+Number of Fisher Scoring iterations: 7
+
